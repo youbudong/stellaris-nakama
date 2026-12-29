@@ -141,6 +141,53 @@ jobs:
           }
           Get-Content $out
 
+      - name: Diagnose All-in-One failure
+        if: failure()
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $homeDir = Join-Path $env:RUNNER_TEMP "allinone-home"
+          $rt = Join-Path $homeDir "runtime\0.1.0"
+          $data = Join-Path $rt "data\pg"
+          $groups = (whoami /groups | Out-String) -replace "`r?`n", " | "
+          Write-Host "::error title=Diag groups::$groups"
+          foreach ($p in @($homeDir, (Join-Path $homeDir "logs"), $rt, (Join-Path $rt "data"), $data, (Join-Path $data "postgres.log"), (Join-Path $homeDir "logs\postgres.log"))) {
+            if (Test-Path -LiteralPath $p) {
+              $acl = (icacls $p 2>&1 | Out-String) -replace "`r?`n", " | "
+              Write-Host "::error title=Diag ACL::$p => $acl"
+            } else {
+              Write-Host "::error title=Diag missing::$p"
+            }
+          }
+          foreach ($rel in @("logs\postgres.log", "runtime\0.1.0\data\pg\postgres.log")) {
+            $p = Join-Path $homeDir $rel
+            if (Test-Path -LiteralPath $p) {
+              $tail = (Get-Content -LiteralPath $p -Tail 10 -ErrorAction SilentlyContinue | Out-String) -replace "`r?`n", " | "
+              Write-Host "::error title=Diag log ${rel}::$tail"
+            }
+          }
+          $pgCtl = Join-Path $rt "pgsql\bin\pg_ctl.exe"
+          if (Test-Path -LiteralPath $pgCtl) {
+            $diagLog = Join-Path $env:RUNNER_TEMP "pgctl-diag.log"
+            $diagOut = Join-Path $env:RUNNER_TEMP "pgctl-diag-out.txt"
+            $diagErr = Join-Path $env:RUNNER_TEMP "pgctl-diag-err.txt"
+            Remove-Item -LiteralPath $diagLog, $diagOut, $diagErr -Force -ErrorAction SilentlyContinue
+            $argLine = "start -D `"$data`" -l `"$diagLog`" -o `"-p 55433 -c listen_addresses=127.0.0.1`" -w"
+            $proc = Start-Process -FilePath $pgCtl -ArgumentList $argLine -PassThru -RedirectStandardOutput $diagOut -RedirectStandardError $diagErr
+            if (-not $proc.WaitForExit(60000)) {
+              try { $proc.Kill() } catch { }
+            }
+            $out = ((Get-Content -LiteralPath $diagOut -ErrorAction SilentlyContinue | Out-String) + (Get-Content -LiteralPath $diagErr -ErrorAction SilentlyContinue | Out-String)) -replace "`r?`n", " | "
+            Write-Host "::error title=Diag pg_ctl start::$out"
+            if (Test-Path -LiteralPath $diagLog) {
+              $tail = (Get-Content -LiteralPath $diagLog -Tail 10 -ErrorAction SilentlyContinue | Out-String) -replace "`r?`n", " | "
+              Write-Host "::error title=Diag pg_ctl log::$tail"
+            }
+            Start-Process -FilePath $pgCtl -ArgumentList "-D `"$data`" -m fast stop" -Wait -ErrorAction SilentlyContinue | Out-Null
+          } else {
+            Write-Host "::error title=Diag missing::$pgCtl"
+          }
+
       - name: Upload All-in-One artifact
         uses: actions/upload-artifact@v4
         with:
