@@ -90,7 +90,7 @@ Common points of confusion:
 
 ### 2.1 Pick the Right File
 
-Download from the repository's **Releases** page:
+Download from the repository's [**Releases**](https://github.com/youbudong/stellaris-nakama/releases/latest) page:
 
 - Joining someone else's room as a guest → `StellarisNakama-Client-<version>-win-x64.zip`
 - Hosting on Windows → `StellarisNakama-AllInOne-<version>-win-x64.exe`

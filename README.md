@@ -78,7 +78,7 @@ P2P，所有流量都经过 Nakama 服务器。
 
 ### 2.1 先选对文件
 
-到本仓库的 **Releases** 页面下载：
+到本仓库的 [**Releases**](https://github.com/youbudong/stellaris-nakama/releases/latest) 页面下载：
 
 - 只当客机加入别人的房间 → `StellarisNakama-Client-<版本>-win-x64.zip`
 - 在 Windows 上当主机 → `StellarisNakama-AllInOne-<版本>-win-x64.exe`
