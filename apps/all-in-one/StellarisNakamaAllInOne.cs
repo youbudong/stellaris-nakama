@@ -1249,16 +1249,26 @@ namespace StellarisNakamaAllInOne
             // Start through pg_ctl so PostgreSQL can drop to a restricted token on
             // Windows. postgres.exe refuses to run when the caller is an elevated
             // administrator (for example, a GitHub Actions runner or "Run as admin").
+            // Keep the PostgreSQL log inside the data directory: it is created by
+            // initdb under the same restricted token, while the app's logs directory
+            // may be writable only by the elevated parent process.
             string pgCtl = Path.Combine(runtimeDir, "pgsql", "bin", "pg_ctl.exe");
-            string pgLog = Path.Combine(logDir, "postgres.log");
-            string output = RunProcessSync(
-                pgCtl,
-                "start -D \"" + pgDataDir + "\" -l \"" + pgLog + "\" -o \"-p " + DbPort + " -c listen_addresses=127.0.0.1\" -w",
-                60000);
-            AppendLog("pg_ctl start: " + output);
+            string pgLog = Path.Combine(pgDataDir, "postgres.log");
+            try
+            {
+                string output = RunProcessSync(
+                    pgCtl,
+                    "start -D \"" + pgDataDir + "\" -l \"" + pgLog + "\" -o \"-p " + DbPort + " -c listen_addresses=127.0.0.1\" -w",
+                    60000);
+                AppendLog("pg_ctl start: " + output);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException(ex.Message + "\r\n" + ReadLogTail(pgLog, 20), ex);
+            }
             if (!WaitForPort(DbPort, 30000))
             {
-                throw new InvalidOperationException("PostgreSQL 启动超时，请查看 logs/postgres.log。");
+                throw new InvalidOperationException("PostgreSQL 启动超时，请查看 " + pgLog + "。");
             }
         }
 
@@ -1360,6 +1370,24 @@ namespace StellarisNakamaAllInOne
                         Path.GetFileName(fileName) + " 执行失败，退出码 " + process.ExitCode + "：\r\n" + combined);
                 }
                 return combined;
+            }
+        }
+
+        private static string ReadLogTail(string path, int maxLines)
+        {
+            try
+            {
+                if (!File.Exists(path))
+                {
+                    return "";
+                }
+                string[] lines = File.ReadAllLines(path);
+                int start = Math.Max(0, lines.Length - maxLines);
+                return string.Join(Environment.NewLine, lines, start, lines.Length - start);
+            }
+            catch
+            {
+                return "";
             }
         }
 
