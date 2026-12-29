@@ -69,6 +69,7 @@ namespace StellarisLanLauncher
             MaximizeBox = false;
             Font = new Font("Microsoft YaHei UI", 9F);
             BuildUi();
+            ApplyAppIcon();
             LoadSettings();
             if (string.IsNullOrEmpty(steamBox.Text) || !File.Exists(steamBox.Text))
             {
@@ -79,6 +80,17 @@ namespace StellarisLanLauncher
                 }
             }
             FormClosing += delegate { SaveSettings(); };
+        }
+
+        private void ApplyAppIcon()
+        {
+            try
+            {
+                Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            }
+            catch
+            {
+            }
         }
 
         private string GetSettingsPath()

@@ -119,6 +119,7 @@ namespace StellarisNakamaAllInOne
             MaximizeBox = false;
             Font = new Font("Microsoft YaHei UI", 9F);
             BuildUi();
+            ApplyAppIcon();
             LoadSettings();
             if (string.IsNullOrEmpty(steamBox.Text) || !File.Exists(steamBox.Text))
             {
@@ -136,6 +137,17 @@ namespace StellarisNakamaAllInOne
                     localServer.Stop();
                 }
             };
+        }
+
+        private void ApplyAppIcon()
+        {
+            try
+            {
+                Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            }
+            catch
+            {
+            }
         }
 
         private string GetSettingsPath()
