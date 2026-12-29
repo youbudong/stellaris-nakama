@@ -20,6 +20,36 @@ The server only handles rooms, authentication, and real-time data forwarding; it
 does not compute Stellaris game state. Game state is maintained by the Stellaris
 clients and the host's game logic.
 
+## Difference from Steam P2P Mode
+
+Stellaris' official Steam and Nakama modes use different multiplayer backends. In
+Steam mode, players connect peer-to-peer through Steam (with Steam relay when
+needed):
+
+```text
+Stellaris host  <── Steam P2P (NAT traversal / relay) ──>  Stellaris guest
+```
+
+In Nakama mode there is no player-to-player P2P connection; all game data goes
+through the server:
+
+```text
+Stellaris host   ──>  Nakama server  ──>  Stellaris guest
+Stellaris guest  ──>  Nakama server  ──>  Stellaris host
+```
+
+- this project implements only the Nakama backend; it does not implement or proxy
+  Steam P2P, and does not provide a VPN or virtual LAN;
+- game logic and authoritative state are still maintained by the host client;
+  Nakama only handles authentication, rooms, and forwarding, and does not compute
+  game state;
+- the machine running Nakama must be reachable by all players and carries all game
+  traffic; player clients only need to reach it, players do not need to reach each
+  other, and guests do not need port forwarding;
+- although All-in-One's host mode puts Nakama and the game on the same computer,
+  data still enters the local Nakama first and is then forwarded to guests; it is
+  neither P2P nor a direct connection between the two game processes.
+
 ## Match Handler
 
 The match handler is named `jomini` and registers:

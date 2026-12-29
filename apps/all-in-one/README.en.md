@@ -16,6 +16,8 @@ and also provides host/guest game launching.
 
 ## How to Use
 
+> In game, open “Multiplayer”; if an account-binding prompt appears, choose “Skip Binding”; no binding is required.
+
 ### As Host
 
 1. Run `StellarisNakamaAllInOne.exe`. On first run the runtime is extracted to `%LOCALAPPDATA%\StellarisNakama\runtime\0.1.0\` and the local database is initialized; allow Windows Firewall to pass 7350 on first start.
@@ -46,6 +48,7 @@ and also provides host/guest game launching.
 - the local database directory is kept under the versioned runtime directory;
 - configuration (including the UI language) is saved in `%LOCALAPPDATA%\StellarisNakama\allinone-settings.ini`;
 - public IPs, port mapping, or reverse proxies are up to you; the program provides no NAT traversal;
+- host mode is not P2P: the host also connects to the local Nakama (`127.0.0.1`), guests connect to the same Nakama via its LAN IP, and all game data is forwarded by the server;
 - hosts and guests should have matching game versions, DLC, and mods.
 
 ## Building from Source

@@ -25,7 +25,7 @@ Steam/Stellaris with Nakama connection parameters and does not include a server.
    - Local/LAN example: `127.0.0.1`, `7350`, SSL unchecked, `defaultkey`.
    - Remote example: `example.com`, `443`, SSL checked.
 3. Enter the details in the launcher and click “Launch Game”.
-4. In game, open "Multiplayer" and select the host's room from the room list to join.
+4. In game, open "Multiplayer"; if an account-binding prompt appears, choose "Skip Binding", then select the host's room from the room list to join.
 5. All players use the same server address, port, SSL setting, and server key, and keep the same game version, DLC, and mod list.
 
 More detailed instructions ship with the release package; see [USAGE.en.txt](USAGE.en.txt).
@@ -45,7 +45,7 @@ More detailed instructions ship with the release package; see [USAGE.en.txt](USA
 - Steam must be signed in and own Stellaris;
 - no server is included; connect to a server started by Server or All-in-One;
 - the default key `defaultkey` is only for development/LAN testing; change it on public servers and update clients to match;
-- the in-game Paradox account linking prompt follows the game's own flow; the launcher does not bypass login;
+- the in-game account-binding prompt can be skipped with "Skip Binding"; Steam must still be signed in and own Stellaris, and the launcher does not bypass Steam sign-in or ownership checks;
 - configuration (including the selected UI language) is saved as `launcher-settings.ini` next to the launcher;
 - if a windowless old `stellaris.exe` is detected, the program asks whether to terminate it;
 - releases are unsigned, so SmartScreen/Smart App Control may warn or block; build from source or verify the release SHA-256.

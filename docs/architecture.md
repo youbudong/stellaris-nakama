@@ -19,6 +19,29 @@ PostgreSQL
 服务器只负责房间、认证和实时数据转发，不计算 Stellaris 游戏状态。游戏状态由
 Stellaris 客户端和主机游戏逻辑维护。
 
+## 与 Steam P2P 模式的区别
+
+群星官方的 Steam 模式和 Nakama 模式使用不同的联机后端。Steam 模式下，玩家之间
+通过 Steam 建立 P2P 连接（必要时由 Steam 中继）：
+
+```text
+Stellaris 主机  <── Steam P2P（NAT 穿透 / 中继）──>  Stellaris 客机
+```
+
+Nakama 模式没有玩家之间的 P2P 连接，所有游戏数据都经过服务器：
+
+```text
+Stellaris 主机  ──>  Nakama 服务器  ──>  Stellaris 客机
+Stellaris 客机  ──>  Nakama 服务器  ──>  Stellaris 主机
+```
+
+- 本项目只实现 Nakama 后端，不实现、不代理 Steam P2P，也不提供 VPN 或虚拟局域网；
+- 游戏逻辑和权威状态仍由主机客户端维护；Nakama 只做认证、房间和转发，不计算游戏状态；
+- 运行 Nakama 的机器必须对所有玩家可达，并承担全部游戏流量；玩家客户端只需要能
+  连上它，玩家之间不需要互相可达，客机也不需要做端口映射；
+- All-in-One 的主机模式虽然把 Nakama 和游戏放在同一台电脑上，数据仍然先进入本地
+  Nakama，再由它转发给客机，不是 P2P，也不是两个游戏进程之间的直连。
+
 ## Match Handler
 
 match handler 名为 `jomini`，注册：

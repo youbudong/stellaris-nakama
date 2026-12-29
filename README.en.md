@@ -15,6 +15,47 @@ English | [中文](README.md)
 
 ## 1. What It Implements
 
+### Stellaris' Two Multiplayer Modes
+
+Stellaris has two multiplayer backends: **Steam** and **Nakama**. They differ in how
+game data travels, not in game rules; both are official game modes.
+
+| | Steam mode | Nakama mode |
+|---|---|---|
+| Network path | Players connect peer-to-peer through Steam's multiplayer backend; Steam handles NAT traversal/relay | Every player connects to the same Nakama server, which forwards data between the host and guests |
+| P2P | Yes (through Steam relay when needed) | **No.** All game data goes through the Nakama server; there is no direct player-to-player connection |
+| Traffic load | Mostly on the connections between the game host and players; the host's upload bandwidth matters most | Mostly on the Nakama server's inbound/outbound bandwidth and latency; the game host is just another server client |
+| Player network requirements | Steam sign-in, plus whatever Steam's NAT traversal/relay can achieve | Each player only needs outbound access to the server address and port; players do not need to reach each other, and guests do not need to forward game ports |
+| This project | Does not implement or proxy Steam P2P | What this project provides |
+
+In short: Steam mode is peer-to-peer between players (with Steam relay when needed);
+Nakama mode has no P2P: all traffic goes through the Nakama server.
+
+Common points of confusion:
+
+- **The Steam version defaults to Steam mode**: Stellaris normally uses the Steam
+  backend when launched from Steam; this project passes `-nakama` to force it to
+  connect to the given Nakama server. Manual launches should use the same arguments
+  too, otherwise they will not connect to the Nakama server entered here by default.
+- **Steam only launches the game**: the launcher's “Steam path” starts Stellaris
+  through Steam, signs in, and verifies ownership. Even when the game is launched
+  from Steam, gameplay data does not use Steam P2P as long as the `-nakama`
+  arguments are present.
+- **Game host ≠ network server**: the “host” is the player who owns the game
+  session. In Nakama mode, the host and guests are both clients of the Nakama
+  server; the machine other players must reach is the one running Nakama, not
+  necessarily the one running the game (All-in-One simply puts both on the same
+  computer).
+- **The server must be reachable**: in Nakama mode, every player must be able to
+  reach the machine running Nakama; using it across networks requires a usable
+  public address, port mapping, or reverse proxy.
+- **No P2P fallback**: if the server is unreachable, Nakama mode does not switch to
+  Steam P2P or direct player connections. Low bandwidth or high latency means
+  failed connections or lag; fix the server or network.
+- **Don't mix modes**: all players should use Nakama mode and connect to the same
+  Nakama server; a mix of default Steam mode and Nakama mode will not form one
+  room.
+
 ### Core Features
 
 - Stellaris uses its official Nakama mode; neither the game nor `nakama-sdk.dll` is modified;
@@ -36,7 +77,8 @@ English | [中文](README.md)
 
 ### Not Included
 
-- no game, DLC, or mod, and no bypass of Steam/Paradox login;
+- no Steam P2P backend, proxy, or VPN/virtual LAN; only the official Nakama mode is provided;
+- no game, DLC, or mod, and no bypass of Steam sign-in or game ownership checks; the in-game account-binding prompt can be skipped;
 - no public server; host your own or set up a server yourself;
 - no fixes for game issues: OOS caused by mod/DLC differences, hot-join, etc. are out of scope.
 
@@ -62,7 +104,7 @@ them; see [3.4 Notes](#34-notes) for verification and security notes.
 1. Extract the downloaded Client Launcher and make sure Steam is signed in and owns Stellaris.
 2. Ask the host for four pieces of information: server address, port, whether SSL is used, and server key.
 3. Open the launcher, fill in the details, and click “Launch Game”. The launcher finds and reuses Steam automatically, then starts Stellaris through Steam.
-4. In game, open "Multiplayer" and select the host's room from the room list to join.
+4. In game, open "Multiplayer"; if an account-binding prompt appears, choose "Skip Binding", then select the host's room from the room list to join.
 5. All players should have the same game version, DLC, and mod list.
 
 | Field | Description |
@@ -76,6 +118,9 @@ them; see [3.4 Notes](#34-notes) for verification and security notes.
 - Local example: `127.0.0.1`, `7350`, SSL unchecked, `defaultkey`.
 - Remote example: `example.com`, `443`, SSL checked.
 
+> The “Steam path” field only launches the game; with this project, the multiplayer
+> backend is determined by the Nakama arguments, not Steam P2P.
+
 Players using **All-in-One** can also join remote/LAN rooms: open the exe, fill in
 the same four pieces of information, and click “Launch Guest/Remote Game”; no local
 server needs to be started.
@@ -87,7 +132,7 @@ server needs to be started.
 3. Click “Start Local Server” and wait for the status to show “Local server running (port 7350)”; then choose the IP on the same LAN as the guests from the “Local LAN IP” list (all adapters, including virtual adapters such as VPN, Radmin, or Hyper-V, are shown).
 4. Click “Launch Host Game”.
 5. Tell guests the server address (your LAN IP), port `7350`, SSL unchecked, and the server key.
-6. In game, open "Multiplayer" and create a room; guests select it from the room list.
+6. In game, open "Multiplayer"; if an account-binding prompt appears, choose "Skip Binding", then create a room; guests select it from the room list.
 7. Closing the program stops local Nakama and PostgreSQL; local data is kept in the runtime directory.
 
 Notes:
@@ -125,7 +170,7 @@ Common symptoms and fixes are in [docs/troubleshooting.en.md](docs/troubleshooti
 
 - guests can see the room but cannot join: check that the server preserves the original `sender` and star routing;
 - connection closes with `1009` / message too big: check the 4 MB socket limit configuration;
-- repeated `RANDOM_COUNT` OOS: a common cause is `TrueMultiThreadingStellaris`, which is best disabled;
+- repeated `RANDOM_COUNT` OOS: `TrueMultiThreadingStellaris` currently has a known compatibility issue; this is a current problem, not a statement that the mod can never be used; if you encounter it, temporarily disable the mod to diagnose, and re-enable it after the mod is fixed;
 - SmartScreen / Smart App Control blocks the app: releases are unsigned, see [3.4 Notes](#34-notes).
 
 ## 3. How It Works, Source, and Notes
@@ -221,6 +266,6 @@ tests/                Star-routing integration tests
 - **Ports and exposure**: never expose PostgreSQL publicly; bind the Console port 7351 to localhost; for public game traffic use a TLS reverse proxy rather than exposing a long-running `nakama_ssl=false` port;
 - **Firewall**: when All-in-One acts as a LAN host, allow Windows Firewall to pass 7350 on first start;
 - **Game consistency**: hosts and guests should have the same game version, DLC, and actually loaded mod list; comparing version checksums alone is not enough to rule out mod differences;
-- **Known compatibility issues**: `TrueMultiThreadingStellaris` causes repeated `RANDOM_COUNT` OOS on Stellaris 4.6.2, so disable it; guests rejoining mid-game become hot-join and may desync, so have all players ready in the lobby before the host starts; `Invalid context switch` in logs is often normal game-script noise;
+- **Known compatibility issues**: `TrueMultiThreadingStellaris` currently has a known issue on Stellaris 4.6.2 and may cause repeated `RANDOM_COUNT` OOS when enabled; this is a current problem, not a statement that the mod can never be used; if you encounter it, temporarily disable it for diagnosis and re-enable it after the mod is fixed; guests rejoining mid-game become hot-join and may desync, so have all players ready in the lobby before the host starts; `Invalid context switch` in logs is often normal game-script noise;
 - **Third-party downloads**: the All-in-One build depends on download URLs for Nakama Windows 3.16.0 and EDB PostgreSQL Windows 12.2; update [scripts/fetch-third-party.ps1](scripts/fetch-third-party.ps1) if upstream changes;
 - **Licensing and attribution**: this project is MIT-licensed, see [LICENSE](LICENSE); third-party components and attribution such as Nakama / nakama-common (Apache 2.0) and PostgreSQL (PostgreSQL License) are listed in [NOTICE](NOTICE) and [LICENSES/](LICENSES/); the initial match/RPC interface was inspired by [Puyodead1/nakama-stellaris](https://github.com/Puyodead1/nakama-stellaris) (MIT). Stellaris is a trademark of Paradox Interactive.

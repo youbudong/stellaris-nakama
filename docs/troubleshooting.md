@@ -2,6 +2,22 @@
 
 [中文](troubleshooting.md) | [English](troubleshooting.en.md)
 
+## Steam 好友看不到房间 / 能不能用 Steam 模式加入
+
+本项目只使用群星官方的 Nakama 模式。Steam 模式和 Nakama 模式使用不同的联机后端，
+房间不互通：只开普通 Steam 模式的朋友看不到 Nakama 房间，也进不去。请确认所有
+玩家（包括房主）都用启动器或带 `-nakama` 参数启动游戏，并连接同一个服务器地址。
+
+Nakama 模式没有 P2P，也不会在服务器不可用时回退到 Steam P2P 或玩家直连。连接
+失败时，请检查地址、端口、SSL、服务器密钥、防火墙和服务器是否在运行，而不是
+尝试 Steam 好友邀请。
+
+## 能不能不用服务器，让玩家 P2P 直连
+
+不能。本项目提供的是 Nakama 客户端-服务器中转：所有游戏数据都经过 Nakama 服务器。
+Steam 模式的 P2P 是游戏另一套 Steam 后端的实现，本项目不实现、不代理，也不提供
+VPN 或虚拟局域网。
+
 ## 客机能看到房间但进入不了
 
 检查服务器是否把原始 `sender` 传回给客户端。数据转发时丢 sender 会导致游戏网络
@@ -38,11 +54,11 @@ Unexpectedly received data from non-host user!
 
 ## 反复 `RANDOM_COUNT` OOS
 
-在 Stellaris 4.6.2 上，`TrueMultiThreadingStellaris` 是已知诱因：
+在 Stellaris 4.6.2 上，`TrueMultiThreadingStellaris` 目前存在已知的多人同步问题：
 
-- 即使双方使用相同的版本校验码，只要启用了该 mod，也可能反复 OOS；
+- 即使双方使用相同的版本校验码，启用该 mod 也可能反复 OOS；
 - 只关闭某个 MTS 子选项不一定解决；
-- 建议在多人游戏前彻底禁用该 mod。
+- 这是该 mod 目前存在的问题，不代表它一直不能用；如果遇到，建议先暂时禁用该 mod 排查，等 mod 修复后再重新启用。
 
 参考：
 

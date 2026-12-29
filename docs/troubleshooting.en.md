@@ -2,6 +2,26 @@
 
 English | [中文](troubleshooting.md)
 
+## Steam Friends Cannot See the Room / Can We Join Through Steam?
+
+This project uses only Stellaris' official Nakama mode. Steam and Nakama are
+different multiplayer backends with separate rooms: a friend who launches normal
+Steam mode will not see a Nakama room or be able to join it. Make sure every player
+(including the host) starts the game through the launcher or with the `-nakama`
+arguments, and connects to the same server address.
+
+Nakama mode has no P2P and does not fall back to Steam P2P or direct player
+connections when the server is unavailable. If the connection fails, check the
+address, port, SSL, server key, firewall, and whether the server is running, rather
+than trying Steam friend invites.
+
+## Can We Skip the Server and Connect P2P?
+
+No. This project provides client-server relaying through Nakama: all game data goes
+through the Nakama server. Steam-mode P2P is a separate Steam backend implemented by
+the game; this project does not implement or proxy it, and does not provide a VPN or
+virtual LAN.
+
 ## Guests Can See the Room but Cannot Join
 
 Check whether the server passes the original `sender` back to clients. Losing the
@@ -42,11 +62,11 @@ guest -> host only
 
 ## Repeated `RANDOM_COUNT` OOS
 
-On Stellaris 4.6.2, `TrueMultiThreadingStellaris` is a known cause:
+On Stellaris 4.6.2, `TrueMultiThreadingStellaris` currently has a known multiplayer sync issue:
 
-- even if both sides share the same version checksum, OOS may still repeat while the mod is enabled;
+- even if both sides share the same version checksum, enabling the mod may still cause repeated OOS;
 - turning off just one MTS sub-option may not help;
-- it is recommended to fully disable the mod before multiplayer games.
+- this is a current issue with the mod, not a statement that it can never be used; if you hit it, temporarily disable the mod to diagnose, and re-enable it after the mod is fixed.
 
 Reference:
 
