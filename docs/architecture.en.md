@@ -37,7 +37,7 @@ The room list label includes:
 - `custom_data.max_players`
 - version, platform, mod, and other fields
 
-Clients select rooms from the in-game room list; no match ID at launch is required.
+Clients select rooms from the in-game room list.
 
 ## Data Forwarding
 

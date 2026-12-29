@@ -15,7 +15,7 @@ Steam/Stellaris with Nakama connection parameters and does not include a server.
 - switch between Chinese and English from the top-right selector; the choice is remembered;
 - find Steam automatically;
 - launch Stellaris through `steam.exe -applaunch 281990`;
-- pass Nakama parameters without a room ID;
+- pass Nakama parameters;
 - optionally remember the last configuration.
 
 ## How to Use
