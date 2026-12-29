@@ -36,6 +36,10 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          trap {
+            Write-Host "::error title=Client packaging failed::$($_.Exception.Message)"
+            exit 1
+          }
           $stage = Join-Path $env:RUNNER_TEMP "client-package\StellarisNakama-Client"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item "apps\client-launcher\StellarisLanLauncher.exe" $stage
@@ -119,11 +123,15 @@ jobs:
           }
           $p.WaitForExit()
           if (-not (Test-Path $out)) {
+            Write-Host "::error title=All-in-One smoke test failed::output file is missing"
             throw "All-in-One smoke test output is missing"
           }
           $content = Get-Content $out -Raw
           if ($content -notmatch "SMOKE_OK") {
             Get-Content $out
+            $summary = ($content -replace "\r?\n", " | ")
+            if ($summary.Length -gt 2000) { $summary = $summary.Substring(0, 2000) }
+            Write-Host "::error title=All-in-One smoke test failed::$summary"
             throw "All-in-One smoke test failed"
           }
           Get-Content $out
@@ -293,6 +301,20 @@ jobs:
 
           默认服务器密钥仍是 \`defaultkey\`，正式使用请修改。All-in-One 作为局域网主机
           运行时应确认 Windows 防火墙允许 7350，并且不要把 7351 Console 暴露到局域网。
+
+          ---
+
+          Unsigned release. Use your own judgment when Windows SmartScreen / Smart App
+          Control warns, or build from source and verify the SHA-256.
+
+          - Client Launcher: \`StellarisNakama-Client-${VERSION}-win-x64.zip\`
+          - All-in-One: \`StellarisNakama-AllInOne-${VERSION}-win-x64.exe\`
+          - Server container image: \`${IMAGE_REF}\`
+          - Checksums: \`SHA256SUMS.txt\`
+
+          The default server key is still \`defaultkey\`; change it for real use. When
+          All-in-One runs as a LAN host, make sure Windows Firewall allows 7350, and do
+          not expose the 7351 Console to the LAN.
           EOF
           ls -lh release
           cat release-notes.md
