@@ -1,0 +1,304 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NAKAMA_VERSION: "3.16.0"
+  POSTGRES_VERSION: "12.2-1"
+  NAKAMA_ARCHIVE_SHA256: "3C637F8AE947A43230B47B536D55270F66F4F3C913C53BF87CBFFB6BBC7E9D76"
+  POSTGRES_ARCHIVE_SHA256: "6000CB43E17BFCAEA4EC36DC115804285CD3A52D7D9BFF2F385DA3D43F385FDB"
+
+jobs:
+  client:
+    name: Client Launcher
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build client launcher
+        shell: cmd
+        run: apps\client-launcher\build.cmd
+
+      - name: Package client launcher
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $stage = Join-Path $env:RUNNER_TEMP "client-package\StellarisNakama-Client"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "apps\client-launcher\StellarisLanLauncher.exe" $stage
+          Copy-Item "apps\client-launcher\README.md" $stage
+          Copy-Item "apps\client-launcher\使用说明.txt" $stage
+          Copy-Item "LICENSE", "NOTICE" $stage
+          Copy-Item "LICENSES" $stage -Recurse
+          $zip = Join-Path $env:RUNNER_TEMP "StellarisNakama-Client.zip"
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [System.IO.Compression.ZipFile]::CreateFromDirectory(
+            $stage,
+            $zip,
+            [System.IO.Compression.CompressionLevel]::Optimal,
+            $true)
+
+      - name: Upload client artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: client
+          path: ${{ runner.temp }}/StellarisNakama-Client.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  all-in-one:
+    name: All-in-One (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache third-party runtime
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/third-party
+          key: third-party-nakama-3.16.0-postgres-12.2-1-v1
+
+      - name: Fetch Nakama and PostgreSQL
+        shell: pwsh
+        run: |
+          ./scripts/fetch-third-party.ps1 `
+            -Destination "$env:RUNNER_TEMP\third-party" `
+            -NakamaVersion "$env:NAKAMA_VERSION" `
+            -PostgresVersion "$env:POSTGRES_VERSION" `
+            -ExpectedNakamaSha256 "$env:NAKAMA_ARCHIVE_SHA256" `
+            -ExpectedPostgresSha256 "$env:POSTGRES_ARCHIVE_SHA256"
+
+      - name: Build All-in-One
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $paths = Get-Content "$env:RUNNER_TEMP\third-party\third-party.json" -Raw | ConvertFrom-Json
+          & ./apps/all-in-one/build.ps1 `
+            -NakamaExe $paths.nakama_exe `
+            -PgsqlDir $paths.pgsql_dir `
+            -Output "$env:GITHUB_WORKSPACE\apps\all-in-one\StellarisNakamaAllInOne.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Smoke test All-in-One server
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = Join-Path $env:GITHUB_WORKSPACE "apps\all-in-one\StellarisNakamaAllInOne.exe"
+          $out = Join-Path $env:RUNNER_TEMP "allinone-selftest.txt"
+          $homeDir = Join-Path $env:RUNNER_TEMP "allinone-home"
+          $stdout = Join-Path $env:RUNNER_TEMP "allinone-stdout.txt"
+          $stderr = Join-Path $env:RUNNER_TEMP "allinone-stderr.txt"
+          Remove-Item $out, $homeDir -Recurse -Force -ErrorAction SilentlyContinue
+          $env:STELLARIS_NAKAMA_HOME = $homeDir
+          $p = Start-Process -FilePath $exe `
+            -ArgumentList @("--server-selftest", $out) `
+            -PassThru `
+            -RedirectStandardOutput $stdout `
+            -RedirectStandardError $stderr
+          if (-not $p.WaitForExit(180000)) {
+            try { $p.Kill() } catch { }
+            throw "All-in-One smoke test timed out"
+          }
+          $p.WaitForExit()
+          if (-not (Test-Path $out)) {
+            throw "All-in-One smoke test output is missing"
+          }
+          $content = Get-Content $out -Raw
+          if ($content -notmatch "SMOKE_OK") {
+            Get-Content $out
+            throw "All-in-One smoke test failed"
+          }
+          Get-Content $out
+
+      - name: Upload All-in-One artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-in-one
+          path: apps/all-in-one/StellarisNakamaAllInOne.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  server:
+    name: Server (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build and test server
+        shell: bash
+        working-directory: server
+        run: |
+          set -euo pipefail
+          cp ../.env.example .env
+          sed -i 's/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=ci-test-password/' .env
+          docker compose up -d --build
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:7350/healthcheck >/dev/null; then
+              break
+            fi
+            if [ "$i" -eq 90 ]; then
+              docker compose logs
+              exit 1
+            fi
+            sleep 2
+          done
+          cd ../tests
+          npm ci --ignore-scripts
+          NAKAMA_HOST=127.0.0.1 \
+          NAKAMA_PORT=7350 \
+          NAKAMA_SSL=false \
+          NAKAMA_KEY=defaultkey \
+          npm run test:routing
+
+      - name: Stop test server
+        if: always()
+        shell: bash
+        working-directory: server
+        run: docker compose down -v || true
+
+  server-image:
+    name: Publish Server Image
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: server
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set image name
+        shell: bash
+        run: echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/stellaris-nakama-server" >> "$GITHUB_ENV"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push server image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ./server
+          push: true
+          platforms: linux/amd64
+          tags: |
+            ${{ env.IMAGE_NAME }}:${{ github.ref_name }}
+            ${{ env.IMAGE_NAME }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Write image reference
+        shell: bash
+        run: |
+          printf '%s\n' "${IMAGE_NAME}:${GITHUB_REF_NAME}@${{ steps.build.outputs.digest }}" > server-image.txt
+
+      - name: Upload image reference
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-image
+          path: server-image.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs:
+      - client
+      - all-in-one
+      - server-image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download client artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: client
+          path: release-artifacts/client
+
+      - name: Download All-in-One artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: all-in-one
+          path: release-artifacts/all-in-one
+
+      - name: Download server image reference
+        uses: actions/download-artifact@v4
+        with:
+          name: server-image
+          path: release-artifacts/server-image
+
+      - name: Prepare release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p release
+          cp release-artifacts/client/StellarisNakama-Client.zip \
+            "release/StellarisNakama-Client-${VERSION}-win-x64.zip"
+          cp release-artifacts/all-in-one/StellarisNakamaAllInOne.exe \
+            "release/StellarisNakama-AllInOne-${VERSION}-win-x64.exe"
+          (cd release && sha256sum StellarisNakama-Client-*.zip StellarisNakama-AllInOne-*.exe > SHA256SUMS.txt)
+          IMAGE_REF="$(cat release-artifacts/server-image/server-image.txt)"
+          cat > release-notes.md <<EOF
+          ## Stellaris Nakama ${GITHUB_REF_NAME}
+
+          未签名发布。请在 Windows SmartScreen / Smart App Control 提示时自行判断，
+          或从源码构建并核对 SHA-256。
+
+          - Client Launcher: \`StellarisNakama-Client-${VERSION}-win-x64.zip\`
+          - All-in-One: \`StellarisNakama-AllInOne-${VERSION}-win-x64.exe\`
+          - Server container image: \`${IMAGE_REF}\`
+          - Checksums: \`SHA256SUMS.txt\`
+
+          默认服务器密钥仍是 \`defaultkey\`，正式使用请修改。All-in-One 作为局域网主机
+          运行时应确认 Windows 防火墙允许 7350，并且不要把 7351 Console 暴露到局域网。
+          EOF
+          ls -lh release
+          cat release-notes.md
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create "${GITHUB_REF_NAME}" release/* \
+            --title "Stellaris Nakama ${GITHUB_REF_NAME}" \
+            --notes-file release-notes.md

@@ -1,0 +1,58 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Build outputs
+bin/
+obj/
+*.exe
+*.dll
+*.pdb
+*.so
+*.dylib
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.msi
+*.nupkg
+
+# Logs, crash dumps and runtime data
+*.log
+data/
+runtime/
+oos/
+crashes/
+dumps/
+
+# Local all-in-one test artifacts
+apps/all-in-one/build/
+smoke-home/
+test-home/
+selftest*.txt
+ready.txt
+stop.txt
+*-stdout.txt
+*-stderr.txt
+third-party/
+
+# Local Go caches and build artifacts
+.gomodcache/
+.gocache/
+.gopath/
+go-build/
+*.test
+# Dependencies are managed with go.mod/go.sum, not vendoring.
+vendor/
+
+# Node tooling
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+
+# IDE / OS
+.vs/
+launcher-settings.ini
+.DS_Store
+Thumbs.db

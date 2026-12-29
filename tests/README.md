@@ -1,0 +1,33 @@
+# Tests
+
+## Star routing
+
+安装依赖并启动一个测试服务器（本地 All-in-One、Linux Server 或远端测试服）：
+
+```bash
+cd tests
+npm install
+NAKAMA_HOST=127.0.0.1 NAKAMA_PORT=7350 NAKAMA_KEY=defaultkey npm run test:routing
+```
+
+测试内容：
+
+- host 发出的 opcode 201 同时到达两个客机；
+- guest1 发出的 opcode 202 只到达 host；
+- guest2 不收到 guest1 的数据。
+
+预期输出：
+
+```text
+STAR_ROUTING_OK
+```
+
+## All-in-One 冒烟测试
+
+```powershell
+StellarisNakamaAllInOne.exe --server-selftest C:\temp\selftest.txt
+```
+
+输出文件应包含 `SMOKE_OK`、`game_port=True`、`db_port=True`。
+
+测试连接地址应通过环境变量配置，不提交真实域名、密钥或服务器地址。

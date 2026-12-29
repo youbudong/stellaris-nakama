@@ -1,0 +1,34 @@
+stellaris-nakama
+================
+
+This project is an independent, unofficial compatibility layer. It is not
+affiliated with or endorsed by Paradox Interactive or Heroic Labs.
+
+Software and components used or referenced by this project:
+
+- Puyodead1/nakama-stellaris
+  https://github.com/Puyodead1/nakama-stellaris
+  License: MIT
+  The Stellaris match handler/RPC interface and the initial Nakama layout are
+  derived from this project. The match-data relay and later changes are original
+  work in this repository.
+
+- Nakama / nakama-common
+  https://github.com/heroiclabs/nakama
+  https://github.com/heroiclabs/nakama-common
+  License: Apache License 2.0
+
+- PostgreSQL
+  https://www.postgresql.org/
+  License: PostgreSQL License
+
+- Go
+  https://go.dev/
+  License: BSD-style
+
+- Stellaris is a trademark of Paradox Interactive AB. This project does not
+  include or redistribute Stellaris game files.
+
+Users must provide their own legally licensed copy of Stellaris and must comply
+with the licenses of any third-party components redistributed with release
+builds.

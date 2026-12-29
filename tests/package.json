@@ -1,0 +1,11 @@
+{
+  "name": "stellaris-nakama-tests",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "test:routing": "node star-routing-test.js"
+  },
+  "dependencies": {
+    "@heroiclabs/nakama-js": "2.8.0"
+  }
+}

@@ -1,0 +1,46 @@
+services:
+  postgres:
+    image: postgres:12.2-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nakama
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command: postgres -c shared_buffers=64MB -c max_connections=50 -c work_mem=4MB -c maintenance_work_mem=64MB
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d nakama"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  nakama:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    entrypoint:
+      - /bin/sh
+      - -ecx
+      - |
+        /nakama/nakama migrate up --database.address "postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/nakama?sslmode=disable" &&
+        exec /nakama/nakama --config /nakama/data/local.yml --database.address "postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/nakama?sslmode=disable"
+    ports:
+      - "7350:7350"
+      - "127.0.0.1:7351:7351"
+    networks:
+      - internal
+
+volumes:
+  pgdata:
+
+networks:
+  internal:
