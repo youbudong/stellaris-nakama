@@ -1142,28 +1142,38 @@ namespace StellarisNakamaAllInOne
             }
 
             Directory.CreateDirectory(rootDir);
-            string tempDir = Path.Combine(rootDir, ".extract-" + Guid.NewGuid().ToString("N"));
-            string tempZip = tempDir + ".zip";
+            string tempZip = Path.Combine(rootDir, ".runtime-" + Guid.NewGuid().ToString("N") + ".zip");
             try
             {
-                Directory.CreateDirectory(tempDir);
                 using (FileStream file = File.Create(tempZip))
                 {
                     resource.CopyTo(file);
                 }
-                ZipFile.ExtractToDirectory(tempZip, tempDir);
                 if (Directory.Exists(runtimeDir))
                 {
                     Directory.Delete(runtimeDir, true);
                 }
                 Directory.CreateDirectory(Path.GetDirectoryName(runtimeDir));
-                Directory.Move(tempDir, runtimeDir);
+                ZipFile.ExtractToDirectory(tempZip, runtimeDir);
+            }
+            catch
+            {
+                try
+                {
+                    if (Directory.Exists(runtimeDir))
+                    {
+                        Directory.Delete(runtimeDir, true);
+                    }
+                }
+                catch
+                {
+                }
+                throw;
             }
             finally
             {
                 resource.Dispose();
                 try { if (File.Exists(tempZip)) File.Delete(tempZip); } catch { }
-                try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, true); } catch { }
             }
 
             dataDir = Path.Combine(runtimeDir, "data");
@@ -1340,7 +1350,9 @@ namespace StellarisNakamaAllInOne
                     try { process.Kill(); } catch { }
                     throw new InvalidOperationException(Path.GetFileName(fileName) + " 执行超时。");
                 }
-                process.WaitForExit();
+                // Do not call the parameterless WaitForExit() here: pg_ctl starts a
+                // detached PostgreSQL process that can inherit the redirected handles,
+                // and that overload would block until PostgreSQL exits.
                 string combined = stdout.ToString() + stderr.ToString();
                 if (process.ExitCode != 0)
                 {

@@ -44,9 +44,13 @@ jobs:
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item "apps\client-launcher\StellarisLanLauncher.exe" $stage
           Copy-Item "apps\client-launcher\README.md" $stage
-          Copy-Item "apps\client-launcher\README.en.md" $stage
+          if (Test-Path "apps\client-launcher\README.en.md") {
+            Copy-Item "apps\client-launcher\README.en.md" $stage
+          }
           Copy-Item "apps\client-launcher\使用说明.txt" $stage
-          Copy-Item "apps\client-launcher\USAGE.en.txt" $stage
+          if (Test-Path "apps\client-launcher\USAGE.en.txt") {
+            Copy-Item "apps\client-launcher\USAGE.en.txt" $stage
+          }
           Copy-Item "LICENSE", "NOTICE" $stage
           Copy-Item "LICENSES" $stage -Recurse
           $zip = Join-Path $env:RUNNER_TEMP "StellarisNakama-Client.zip"
@@ -119,6 +123,7 @@ jobs:
             -RedirectStandardError $stderr
           if (-not $p.WaitForExit(180000)) {
             try { $p.Kill() } catch { }
+            Write-Host "::error title=All-in-One smoke test failed::timed out after 180s"
             throw "All-in-One smoke test timed out"
           }
           $p.WaitForExit()
