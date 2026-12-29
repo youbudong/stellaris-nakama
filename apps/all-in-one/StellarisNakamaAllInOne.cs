@@ -1344,6 +1344,7 @@ namespace StellarisNakamaAllInOne
             // may be writable only by the elevated parent process.
             string pgCtl = Path.Combine(runtimeDir, "pgsql", "bin", "pg_ctl.exe");
             string pgLog = Path.Combine(pgDataDir, "postgres.log");
+            EnsurePostgresLogFile(pgLog);
             try
             {
                 string output = RunProcessSync(
@@ -1460,6 +1461,31 @@ namespace StellarisNakamaAllInOne
                         UiText.T("errorProcessFailed", Path.GetFileName(fileName), process.ExitCode, combined));
                 }
                 return combined;
+            }
+        }
+
+        private void EnsurePostgresLogFile(string path)
+        {
+            try
+            {
+                if (!File.Exists(path))
+                {
+                    using (File.Create(path))
+                    {
+                    }
+                }
+                // When the app runs elevated, pg_ctl creates the log file under the
+                // Administrators owner; the restricted postgres process then cannot
+                // append to it. Grant the current user explicit write access so both
+                // tokens can use the same file.
+                string sid = System.Security.Principal.WindowsIdentity.GetCurrent().User.Value;
+                string icacls = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.System),
+                    "icacls.exe");
+                RunProcessSync(icacls, "\"" + path + "\" /grant *" + sid + ":F", 10000);
+            }
+            catch
+            {
             }
         }
 
