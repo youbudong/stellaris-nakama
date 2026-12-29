@@ -40,7 +40,9 @@ jobs:
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item "apps\client-launcher\StellarisLanLauncher.exe" $stage
           Copy-Item "apps\client-launcher\README.md" $stage
+          Copy-Item "apps\client-launcher\README.en.md" $stage
           Copy-Item "apps\client-launcher\使用说明.txt" $stage
+          Copy-Item "apps\client-launcher\USAGE.en.txt" $stage
           Copy-Item "LICENSE", "NOTICE" $stage
           Copy-Item "LICENSES" $stage -Recurse
           $zip = Join-Path $env:RUNNER_TEMP "StellarisNakama-Client.zip"
@@ -145,7 +147,8 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          # nakama-js uses the global WebSocket API, which Node.js 20 lacks.
+          node-version: 22
 
       - name: Build and test server
         shell: bash

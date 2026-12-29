@@ -1,5 +1,7 @@
 # stellaris-nakama
 
+[中文](README.md) | [English](README.en.md)
+
 非官方的 Stellaris 多人联机 Nakama 兼容实现：用 Nakama 完成房间、认证和
 实时数据转发，让 Stellaris 通过官方 Nakama 模式连到自建或局域网内的服务器。
 
@@ -205,8 +207,8 @@ tests/                星型路由集成测试
   NAKAMA_HOST=127.0.0.1 NAKAMA_PORT=7350 NAKAMA_KEY=defaultkey npm run test:routing
   ```
 
-  三客户端星型路由测试要求本机已有运行中的 Nakama 服务端；All-in-One 自检使用
-  `StellarisNakamaAllInOne.exe --server-selftest <输出文件>`。
+  三客户端星型路由测试要求 Node.js 22+ 和本机已有运行中的 Nakama 服务端；
+  All-in-One 自检使用 `StellarisNakamaAllInOne.exe --server-selftest <输出文件>`。
 
 - **CI 与发布**：见 [.github/workflows/build.yml](.github/workflows/build.yml) 和
   [docs/release.md](docs/release.md)。Release 产出客户端压缩包、All-in-One 单文件 exe、

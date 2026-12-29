@@ -988,7 +988,6 @@ namespace StellarisNakamaAllInOne
         private string dataDir;
         private string pgDataDir;
 
-        private Process postgresProcess;
         private Process nakamaProcess;
         private StreamWriter logWriter;
         private readonly object logLock = new object();
@@ -1074,39 +1073,16 @@ namespace StellarisNakamaAllInOne
                     nakamaProcess = null;
                 }
 
-                if (postgresProcess != null)
+                string pgCtl = Path.Combine(runtimeDir, "pgsql", "bin", "pg_ctl.exe");
+                if (File.Exists(pgCtl) && File.Exists(Path.Combine(pgDataDir, "postmaster.pid")))
                 {
                     try
                     {
-                        if (!postgresProcess.HasExited)
-                        {
-                            string pgCtl = Path.Combine(runtimeDir, "pgsql", "bin", "pg_ctl.exe");
-                            if (File.Exists(pgCtl))
-                            {
-                                RunProcessSync(pgCtl, "-D \"" + pgDataDir + "\" -m fast stop", 15000);
-                            }
-                        }
+                        RunProcessSync(pgCtl, "-D \"" + pgDataDir + "\" -m fast stop", 15000);
                     }
                     catch
                     {
                     }
-
-                    try
-                    {
-                        if (postgresProcess != null && !postgresProcess.HasExited)
-                        {
-                            postgresProcess.Kill();
-                            postgresProcess.WaitForExit(5000);
-                        }
-                    }
-                    catch
-                    {
-                    }
-                    if (postgresProcess != null)
-                    {
-                        postgresProcess.Dispose();
-                    }
-                    postgresProcess = null;
                 }
             }
             finally
@@ -1260,14 +1236,19 @@ namespace StellarisNakamaAllInOne
 
         private void StartPostgres()
         {
-            string postgres = Path.Combine(runtimeDir, "pgsql", "bin", "postgres.exe");
-            postgresProcess = StartLoggedProcess(
-                postgres,
-                "-D \"" + pgDataDir + "\" -p " + DbPort + " -c listen_addresses=127.0.0.1",
-                "postgres");
+            // Start through pg_ctl so PostgreSQL can drop to a restricted token on
+            // Windows. postgres.exe refuses to run when the caller is an elevated
+            // administrator (for example, a GitHub Actions runner or "Run as admin").
+            string pgCtl = Path.Combine(runtimeDir, "pgsql", "bin", "pg_ctl.exe");
+            string pgLog = Path.Combine(logDir, "postgres.log");
+            string output = RunProcessSync(
+                pgCtl,
+                "start -D \"" + pgDataDir + "\" -l \"" + pgLog + "\" -o \"-p " + DbPort + " -c listen_addresses=127.0.0.1\" -w",
+                60000);
+            AppendLog("pg_ctl start: " + output);
             if (!WaitForPort(DbPort, 30000))
             {
-                throw new InvalidOperationException("PostgreSQL 启动超时，请查看 logs/allinone-server.log。");
+                throw new InvalidOperationException("PostgreSQL 启动超时，请查看 logs/postgres.log。");
             }
         }
 

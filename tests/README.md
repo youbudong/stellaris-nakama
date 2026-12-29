@@ -1,7 +1,10 @@
 # Tests
 
+[中文](README.md) | [English](README.en.md)
+
 ## Star routing
 
+需要 Node.js 22+（`@heroiclabs/nakama-js` 使用全局 WebSocket API，Node.js 20 没有）。
 安装依赖并启动一个测试服务器（本地 All-in-One、Linux Server 或远端测试服）：
 
 ```bash
