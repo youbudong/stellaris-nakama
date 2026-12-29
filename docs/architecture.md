@@ -36,7 +36,7 @@ match handler 名为 `jomini`，注册：
 - `custom_data.max_players`
 - 版本、平台、mod 等字段
 
-客户端在游戏内房间列表选择房间；不需要 `+connect_nakama` 或启动时传入 match ID。
+客户端在游戏内房间列表选择房间；不需要启动时传入 match ID。
 
 ## 数据转发
 

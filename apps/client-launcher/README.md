@@ -11,7 +11,7 @@ Windows 10/11 x64 的 Stellaris Nakama 客户端启动器。只负责启动 Stea
 - 界面支持中文 / English，可在右上角切换；首次运行会根据系统语言自动选择（其他语言默认英文），并记住选择；
 - 自动查找 Steam；
 - 通过 `steam.exe -applaunch 281990` 启动 Stellaris；
-- 传入 Nakama 参数，不传 `+connect_nakama`，也不需要房间 ID；
+- 传入 Nakama 参数，不需要房间 ID；
 - 可记住上次配置。
 
 ## 使用方法
@@ -72,4 +72,4 @@ C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /
 -applaunch 281990 -nolauncher -nakama -nakama_host=<host> -nakama_port=<port> -nakama_ssl=<true|false> -nakama_key=<key> -gdpr-compliant
 ```
 
-`+connect_nakama <matchId>` 不需要；房间通过游戏内房间列表选择。
+房间通过游戏内房间列表选择。

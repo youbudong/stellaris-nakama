@@ -18,7 +18,7 @@ English | [中文](README.md)
 ### Core Features
 
 - Stellaris uses its official Nakama mode; neither the game nor `nakama-sdk.dll` is modified;
-- rooms are selected from the in-game room list; no `+connect_nakama` and no room ID are needed;
+- rooms are selected from the in-game room list; no room ID is needed;
 - the match handler registers the `jomini` room and two RPCs: `list_matches` / `create_jomini_match`;
 - host-star routing: host → all guests, guest → host;
 - forwarding preserves the original `sender` and `reliable` flags;

@@ -15,7 +15,7 @@
 ### 核心能力
 
 - 群星使用官方 Nakama 模式，不修改游戏本体和 `nakama-sdk.dll`；
-- 房间由游戏内房间列表选择，不需要 `+connect_nakama`，也不需要房间 ID；
+- 房间由游戏内房间列表选择，不需要房间 ID；
 - match handler 注册 `jomini` 房间，以及 `list_matches` / `create_jomini_match` 两个 RPC；
 - 主机星型路由：主机 → 所有客机，客机 → 主机；
 - 转发时保留原始发送者 `sender` 和 `reliable` 标志；

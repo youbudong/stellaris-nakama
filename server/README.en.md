@@ -86,5 +86,5 @@ compatible.
 - forwarding preserves the original sender and reliable flag;
 - the socket message limit is 4 MB to avoid WebSocket 1009 on large packets;
 - match tickRate 10;
-- `+connect_nakama` is not needed; rooms are joined via the in-game list;
+- rooms are joined via the in-game list;
 - hosts and guests should have the same game version, DLC, and mod list.

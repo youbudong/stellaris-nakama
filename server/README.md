@@ -80,5 +80,5 @@ Go 插件使用 `heroiclabs/nakama-pluginbuilder:3.16.0` 构建，随后复制�
 - 转发时保留原始 sender 和 reliable 标志；
 - socket 消息上限 4MB，避免大数据包触发 WebSocket 1009；
 - match tickRate 10；
-- `+connect_nakama` 不需要，房间通过游戏内列表加入；
+- 房间通过游戏内列表加入；
 - 主机和客机的游戏版本、DLC、mod 列表应保持一致。

@@ -30,7 +30,7 @@ How to Use
    - Remote example: example.com, 443, SSL checked.
 3. Enter the details in the launcher and click "Launch Game".
 4. In game, click "Multiplayer" and select the host's room from the room list.
-   No room ID and no +connect_nakama are needed.
+   No room ID is needed.
 5. All players use the same server address, port, SSL setting, and server key, and
    keep the same game version / DLC / mods.
 
