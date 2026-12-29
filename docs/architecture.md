@@ -1,5 +1,7 @@
 # 架构说明
 
+[中文](architecture.md) | [English](architecture.en.md)
+
 ## 连接路径
 
 ```text

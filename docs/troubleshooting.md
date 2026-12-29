@@ -1,5 +1,7 @@
 # 排查与已知问题
 
+[中文](troubleshooting.md) | [English](troubleshooting.en.md)
+
 ## 客机能看到房间但进入不了
 
 检查服务器是否把原始 `sender` 传回给客户端。数据转发时丢 sender 会导致游戏网络

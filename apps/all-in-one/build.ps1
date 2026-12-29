@@ -80,7 +80,8 @@ $arguments = @(
     "/r:System.IO.Compression.FileSystem.dll",
     "/resource:$zip,StellarisNakama.runtime.zip",
     "/out:$Output",
-    (Join-Path $root "StellarisNakamaAllInOne.cs")
+    (Join-Path $root "StellarisNakamaAllInOne.cs"),
+    (Join-Path $root "UiText.cs")
 )
 & $csc @arguments
 if ($LASTEXITCODE -ne 0) {

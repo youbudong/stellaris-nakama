@@ -1,0 +1,62 @@
+Stellaris Nakama Client Launcher
+================================
+
+中文: 使用说明.txt
+
+The UI supports Chinese and English; use the selector in the top-right corner. On
+first run the UI picks Chinese or English from the system language (other languages
+default to English), and the choice is saved in launcher-settings.ini next to the
+launcher.
+
+Purpose
+-------
+Enter the server address, port, and server key provided by the host, then launch
+Steam/Stellaris and connect to Nakama. This program only launches the client; it
+does not include a server.
+
+How It Launches
+---------------
+The launcher starts the game through Steam:
+
+1. If Steam is not running, start a Steam instance;
+2. If Steam is already running, reuse it;
+3. Call steam.exe -applaunch 281990 to start Stellaris with Nakama parameters.
+
+How to Use
+----------
+1. Make sure Steam is signed in.
+2. Ask the host for the server IP/domain, port, SSL setting, and server key.
+   - Local example: 127.0.0.1, 7350, SSL unchecked, defaultkey.
+   - Remote example: example.com, 443, SSL checked.
+3. Enter the details in the launcher and click "Launch Game".
+4. In game, click "Multiplayer" and select the host's room from the room list.
+   No room ID and no +connect_nakama are needed.
+5. All players use the same server address, port, SSL setting, and server key, and
+   keep the same game version / DLC / mods.
+
+Important Notes
+---------------
+- The default server key is defaultkey; public servers should change it, and all
+  clients must enter the same new key.
+- Do not give 127.0.0.1 to another computer; another computer must use the host's
+  LAN IP or public address.
+- Steam's normal multiplayer and Nakama mode are different backends and cannot
+  join each other.
+- If the program cannot find Steam, browse and select steam.exe manually.
+- If Steam says "The registry path is not currently writable", close any existing
+  Steam, place the launcher in the Desktop/Downloads folder, and run it again from
+  Explorer.
+- If a windowless old stellaris.exe is detected, the program asks whether to
+  terminate it.
+- Configuration (including the UI language) is saved as launcher-settings.ini next
+  to the launcher.
+
+Unsigned Release
+----------------
+This program is not code-signed, so Windows SmartScreen / Smart App Control may
+warn or block it. Build from source or verify the release SHA-256.
+
+License
+-------
+MIT. Third-party components and attribution are listed in NOTICE at the repository
+root.

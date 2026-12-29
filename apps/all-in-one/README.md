@@ -1,5 +1,7 @@
 # All-in-One (Windows)
 
+[中文](README.md) | [English](README.en.md)
+
 单个便携 Windows exe，面向不想单独部署服务端的玩家：本地启动 Nakama（Windows +
 JS match handler）和 PostgreSQL，同时提供主机/客机启动游戏功能。
 
@@ -8,6 +10,7 @@ JS match handler）和 PostgreSQL，同时提供主机/客机启动游戏功能�
 - match tickRate 10
 - 不使用 Go 插件（Windows 不支持 Go `plugin`）
 - 默认 key 为 `defaultkey`，界面会提示修改
+- 界面支持中文 / English，可在右上角切换；首次运行会根据系统语言自动选择（其他语言默认英文），并记住选择
 - 未签名发布
 
 ## 怎么使用
@@ -44,6 +47,7 @@ JS match handler）和 PostgreSQL，同时提供主机/客机启动游戏功能�
 - 默认 key `defaultkey` 只适合开发/局域网测试，正式使用请修改；
 - 局域网内另一台电脑不能填 `127.0.0.1`；
 - 本地数据库目录会随版本运行时目录保留；
+- 配置（包括界面语言）保存在 `%LOCALAPPDATA%\StellarisNakama\allinone-settings.ini`；
 - 需要自行处理公网 IP、端口映射或反向代理，程序本身不提供 NAT 穿透；
 - 主机和客机应保持游戏版本、DLC 和 mod 一致。
 
@@ -73,6 +77,7 @@ JS match handler）和 PostgreSQL，同时提供主机/客机启动游戏功能�
 
 需要 .NET Framework 4.x 自带的编译器；Windows 10/11 通常已安装。
 `build/` 目录和 exe 是构建产物，已在 `.gitignore` 中排除。
+界面文案在 `UiText.cs` 中；新增语言时在 `UiText` 中加入对应字典和显示名即可。
 
 ### GitHub Actions
 

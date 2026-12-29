@@ -1,5 +1,7 @@
 # Nakama Server (Linux / Docker)
 
+[中文](README.md) | [English](README.en.md)
+
 面向长期开服 / 公网部署的 Linux 服务端镜像，包含：
 
 - Nakama `3.16.0`

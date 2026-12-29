@@ -9,9 +9,11 @@
 
 ```bash
 cd tests
-npm install
+npm ci --ignore-scripts
 NAKAMA_HOST=127.0.0.1 NAKAMA_PORT=7350 NAKAMA_KEY=defaultkey npm run test:routing
 ```
+
+如果测试服务器使用 HTTPS/WSS，需要额外设置 `NAKAMA_SSL=true`。
 
 测试内容：
 

@@ -1,5 +1,7 @@
 # 服务端部署
 
+[中文](deployment.md) | [English](deployment.en.md)
+
 ## 前提
 
 - 一台 Linux 服务器，或支持 Docker Compose 的环境；

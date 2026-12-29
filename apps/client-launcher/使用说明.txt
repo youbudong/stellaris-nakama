@@ -1,6 +1,10 @@
 Stellaris Nakama 客户端启动器
 =============================
 
+English: USAGE.en.txt
+
+界面支持中文 / English，可在右上角切换；首次运行会根据系统语言自动选择（其他语言默认英文），之后记住选择。
+
 用途
 ----
 输入房主提供的服务器地址、端口和服务器密钥，启动 Steam/Stellaris 并连接 Nakama。
@@ -33,7 +37,7 @@ Stellaris Nakama 客户端启动器
 - 如果程序找不到 Steam，可手动浏览选择 steam.exe。
 - 如果 Steam 提示“注册表路径当前不可写”，请关闭现有 Steam，把启动器放到桌面/下载目录后从资源管理器重新运行。
 - 如果检测到没有窗口的旧 stellaris.exe，程序会询问是否结束旧进程。
-- 配置保存在启动器同目录的 launcher-settings.ini。
+- 配置（包括界面语言）保存在启动器同目录的 launcher-settings.ini。
 
 未签名发布
 ----------

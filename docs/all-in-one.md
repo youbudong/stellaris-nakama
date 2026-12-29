@@ -1,5 +1,7 @@
 # All-in-One：实现与注意点
 
+[中文](all-in-one.md) | [English](all-in-one.en.md)
+
 ## 实现了什么
 
 发布一个单 Windows 文件，让用户在一台 Windows 10/11 x64 机器上：
@@ -56,6 +58,7 @@ Go plugin 机制不支持 Windows
 
 ### UI
 
+- 界面语言切换（中文 / English，首次按系统语言自动选择，其他语言默认英文，选择会保存）；
 - 主机模式 / 客机模式切换；
 - 本地服务器启动、停止、状态；
 - 本机局域网 IP 显示；

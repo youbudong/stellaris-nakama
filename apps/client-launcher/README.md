@@ -1,11 +1,14 @@
 # Client Launcher
 
+[中文](README.md) | [English](README.en.md)
+
 Windows 10/11 x64 的 Stellaris Nakama 客户端启动器。只负责启动 Steam/Stellaris
 并传入 Nakama 连接参数，不包含服务器。
 
 ## 功能
 
 - 输入服务器 IP/域名、端口、SSL 和服务器密钥；
+- 界面支持中文 / English，可在右上角切换；首次运行会根据系统语言自动选择（其他语言默认英文），并记住选择；
 - 自动查找 Steam；
 - 通过 `steam.exe -applaunch 281990` 启动 Stellaris；
 - 传入 Nakama 参数，不传 `+connect_nakama`，也不需要房间 ID；
@@ -40,7 +43,7 @@ Windows 10/11 x64 的 Stellaris Nakama 客户端启动器。只负责启动 Stea
 - 不包含服务端；需要连接 Server 或 All-in-One 启动的服务器；
 - 默认密钥 `defaultkey` 只适合开发/局域网测试，公开服务器应修改，修改后客户端要同步填写；
 - 游戏内 Paradox 账号关联提示按游戏自身流程处理，启动器不绕过登录；
-- 配置保存在启动器同目录的 `launcher-settings.ini`；
+- 配置（包括所选界面语言）保存在启动器同目录的 `launcher-settings.ini`；
 - 如果检测到没有窗口的旧 `stellaris.exe`，程序会询问是否结束旧进程；
 - 发布包未签名，SmartScreen/Smart App Control 可能提示或拦截；请从源码自行构建，
   或核对发布包 SHA-256。
@@ -58,10 +61,10 @@ build.cmd
 ```bat
 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /codepage:65001 ^
   /r:System.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
-  /out:StellarisLanLauncher.exe StellarisLanLauncher.cs
+  /out:StellarisLanLauncher.exe StellarisLanLauncher.cs UiText.cs
 ```
 
-生成的 exe 未签名。
+生成的 exe 未签名。界面文案在 `UiText.cs` 中；新增语言时在 `UiText` 中加入对应字典和显示名即可。
 
 ## 实际启动参数
 

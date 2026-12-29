@@ -1,5 +1,7 @@
 # 发布说明
 
+[中文](release.md) | [English](release.en.md)
+
 ## 当前策略
 
 - 发布未签名二进制；
@@ -22,7 +24,7 @@
 - 手动 `workflow_dispatch`；
 - push tag `v*` 时额外发布。
 
-CI 会构建并测试：
+CI 会构建以下产物，并对 All-in-One 与 Server 做测试：
 
 1. Client Launcher（Windows `csc.exe`）；
 2. All-in-One（下载 Nakama Windows 3.16.0 + PostgreSQL 12.2，构建并做服务端冒烟测试）；
@@ -40,7 +42,9 @@ tag 构建额外执行：
 StellarisNakama-Client-<version>-win-x64.zip
   - StellarisLanLauncher.exe（未签名）
   - README.md
+  - README.en.md
   - 使用说明.txt
+  - USAGE.en.txt
   - LICENSE / NOTICE / LICENSES
 
 StellarisNakama-AllInOne-<version>-win-x64.exe
