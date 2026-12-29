@@ -20,8 +20,8 @@ and also provides host/guest game launching.
 
 1. Run `StellarisNakamaAllInOne.exe`. On first run the runtime is extracted to `%LOCALAPPDATA%\StellarisNakama\runtime\0.1.0\` and the local database is initialized; allow Windows Firewall to pass 7350 on first start.
 2. In the “Local server (host mode)” section click “Start Local Server” and wait for the status “Local server running (port 7350)”.
-3. Note the “Local LAN IP” shown in the UI and click “Launch Host Game”.
-4. Tell guests the LAN IP, port 7350, SSL unchecked, and the server key.
+3. In the “Local LAN IP” list, choose the IP on the same LAN as the guests (all adapters, including virtual ones, are shown), then click “Launch Host Game”.
+4. Tell guests the chosen LAN IP, port 7350, SSL unchecked, and the server key.
 5. Guests select the room created by the host from the in-game room list. Guests must not enter `127.0.0.1`.
 
 ### As Guest

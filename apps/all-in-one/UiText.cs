@@ -124,10 +124,10 @@ namespace StellarisNakamaAllInOne
                 { "stopServerButton", "停止服务器" },
                 { "hostGameButton", "启动主机游戏" },
                 { "serverStopped", "本地服务器未启动" },
-                { "serverLocalIpNone", "本机局域网 IP: -" },
+                { "serverLocalIpLabel", "本机局域网 IP（发给客机）:" },
+                { "serverLocalIpHint", "有多个网卡时，请选择与客机在同一局域网的那个 IP。" },
                 { "serverStartingStatus", "正在启动本地服务器，首次运行需要解压和初始化数据库，请稍候..." },
                 { "serverRunning", "本地服务器运行中（端口 7350）" },
-                { "serverLocalIpValue", "本机局域网 IP: {0}" },
                 { "serverStartedDefaultKey", "本地服务器已启动。当前使用默认密钥 defaultkey，正式使用请修改。" },
                 { "serverStarted", "本地服务器已启动。" },
                 { "serverStartFailed", "本地服务器启动失败" },
@@ -187,7 +187,8 @@ namespace StellarisNakamaAllInOne
                     "• 如果游戏提示“注册表不一致”，通常是运行中的 Steam 与游戏目录里的 Steam 补丁/模拟器冲突；本工具不写注册表。\r\n" +
                     "• 如果 Steam 提示“注册表路径当前不可写”，通常是启动器在低权限环境中运行，Steam 继承了低权限。请把启动器复制或解压到桌面/下载目录，从文件资源管理器双击运行；并先关闭低权限的 Steam。\r\n" +
                     "• 远程地址示例：example.com，端口 443，勾选 SSL；本机地址示例：127.0.0.1，端口 7350，不勾 SSL。\r\n" +
-                    "• 如果房主在另一台电脑上，朋友应填写房主的局域网 IP 或公网 IP/域名，而不是 127.0.0.1。" }
+                    "• 如果房主在另一台电脑上，朋友应填写房主的局域网 IP 或公网 IP/域名，而不是 127.0.0.1。\r\n" +
+                    "• 界面会列出本机所有网卡（含 VPN/虚拟网卡）的 IP，请选择与客机在同一局域网的那个。" }
             };
             Dictionary<string, string> en = new Dictionary<string, string>
             {
@@ -213,10 +214,10 @@ namespace StellarisNakamaAllInOne
                 { "stopServerButton", "Stop Server" },
                 { "hostGameButton", "Launch Host Game" },
                 { "serverStopped", "Local server is not running" },
-                { "serverLocalIpNone", "Local LAN IP: -" },
+                { "serverLocalIpLabel", "Local LAN IP (share with guests):" },
+                { "serverLocalIpHint", "With multiple adapters, choose the IP on the same LAN as the guests." },
                 { "serverStartingStatus", "Starting the local server; the first run extracts files and initializes the database, please wait..." },
                 { "serverRunning", "Local server running (port 7350)" },
-                { "serverLocalIpValue", "Local LAN IP: {0}" },
                 { "serverStartedDefaultKey", "Local server started. The default key defaultkey is in use; change it for real use." },
                 { "serverStarted", "Local server started." },
                 { "serverStartFailed", "Local server failed to start" },
@@ -276,7 +277,8 @@ namespace StellarisNakamaAllInOne
                     "• If the game reports “registry mismatch”, it is usually a conflict between the running Steam and a Steam patch/emulator in the game folder; this tool does not write the registry.\r\n" +
                     "• If Steam reports “Steam registry path is not currently writable”, the launcher is usually running with low privileges and Steam inherited them. Copy or extract the launcher to the Desktop/Downloads folder, then double-click it from File Explorer; also close any low-privilege Steam first.\r\n" +
                     "• Remote example: example.com, port 443, SSL checked; local example: 127.0.0.1, port 7350, SSL unchecked.\r\n" +
-                    "• If the host is on another computer, enter the host's LAN IP or public IP/domain, not 127.0.0.1." }
+                    "• If the host is on another computer, enter the host's LAN IP or public IP/domain, not 127.0.0.1.\r\n" +
+                    "• The list shows IPs for every adapter (including VPN/virtual adapters); choose the one on the same LAN as the guests." }
             };
 
             Dictionary<string, Dictionary<string, string>> result =

@@ -63,7 +63,7 @@ Startup flow:
 - UI language selector (Chinese / English; on first use Chinese or English is picked from the system language, other languages default to English, and the choice is saved);
 - Host / guest mode switch;
 - Start, stop, and status of the local server;
-- Display of the machine's LAN IP;
+- List of the machine's LAN IPs (all adapters, including virtual ones, selectable for the guests' LAN);
 - Server key (defaults to `defaultkey`, prompts the user to change it);
 - Steam path detection;
 - Log access;

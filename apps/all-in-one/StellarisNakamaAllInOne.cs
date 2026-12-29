@@ -43,6 +43,7 @@ namespace StellarisNakamaAllInOne
                         "game_port=" + LocalServerManager.IsPortOpen(7350) + Environment.NewLine +
                         "db_port=" + LocalServerManager.IsPortOpen(55432) + Environment.NewLine +
                         "local_ip=" + LocalServerManager.GetLocalIPv4() + Environment.NewLine +
+                        "local_ips=" + LocalServerManager.GetLanAddressesText() + Environment.NewLine +
                         "runtime=" + server.RuntimeDirectory + Environment.NewLine;
                     File.WriteAllText(output, state, Encoding.UTF8);
                     if (args[0] == "--server-serve")
@@ -102,6 +103,7 @@ namespace StellarisNakamaAllInOne
         private Button hostGameButton;
         private Label serverStateLabel;
         private Label localIpLabel;
+        private ComboBox localIpCombo;
         private LocalServerManager localServer;
         private ComboBox languageBox;
         private string settingsPath;
@@ -111,7 +113,7 @@ namespace StellarisNakamaAllInOne
             settingsPath = GetSettingsPath();
             UiText.Initialize(ReadLanguageSetting());
             Text = UiText.T("appTitle");
-            ClientSize = new Size(470, 712);
+            ClientSize = new Size(470, 742);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -190,10 +192,19 @@ namespace StellarisNakamaAllInOne
             bool ssl = sslBox.Checked;
             string key = keyBox.Text;
             string steam = steamBox.Text;
+            string selectedLan = localIpCombo != null ? localIpCombo.SelectedItem as string : null;
             SuspendLayout();
             Controls.Clear();
             Text = UiText.T("appTitle");
             BuildUi();
+            if (selectedLan != null)
+            {
+                int lanIndex = localIpCombo.Items.IndexOf(selectedLan);
+                if (lanIndex >= 0)
+                {
+                    localIpCombo.SelectedIndex = lanIndex;
+                }
+            }
             hostBox.Text = host;
             portBox.Text = port;
             sslBox.Checked = ssl;
@@ -213,7 +224,6 @@ namespace StellarisNakamaAllInOne
                 hostGameButton.Enabled = true;
                 languageBox.Enabled = true;
                 serverStateLabel.Text = UiText.T("serverRunning");
-                localIpLabel.Text = UiText.T("serverLocalIpValue", LocalServerManager.GetLocalIPv4());
                 statusLabel.Text = string.Equals(keyBox.Text.Trim(), "defaultkey", StringComparison.OrdinalIgnoreCase)
                     ? UiText.T("serverStartedDefaultKey")
                     : UiText.T("serverStarted");
@@ -224,8 +234,36 @@ namespace StellarisNakamaAllInOne
                 stopServerButton.Enabled = false;
                 hostGameButton.Enabled = false;
                 serverStateLabel.Text = UiText.T("serverStopped");
-                localIpLabel.Text = UiText.T("serverLocalIpNone");
             }
+        }
+
+        private void RefreshLanAddresses()
+        {
+            if (localIpCombo == null)
+            {
+                return;
+            }
+            string previous = localIpCombo.SelectedItem as string;
+            localIpCombo.Items.Clear();
+            List<LanAddress> addresses = LocalServerManager.GetLanAddresses();
+            for (int i = 0; i < addresses.Count; i++)
+            {
+                localIpCombo.Items.Add(addresses[i].Display);
+            }
+            if (localIpCombo.Items.Count == 0)
+            {
+                localIpCombo.Items.Add(LocalServerManager.GetLocalIPv4());
+            }
+            if (previous != null)
+            {
+                int index = localIpCombo.Items.IndexOf(previous);
+                if (index >= 0)
+                {
+                    localIpCombo.SelectedIndex = index;
+                    return;
+                }
+            }
+            localIpCombo.SelectedIndex = 0;
         }
 
         private void BuildUi()
@@ -383,7 +421,7 @@ namespace StellarisNakamaAllInOne
             GroupBox localGroup = new GroupBox();
             localGroup.Text = UiText.T("serverGroup");
             localGroup.Location = new Point(20, 511);
-            localGroup.Size = new Size(430, 135);
+            localGroup.Size = new Size(430, 172);
             Controls.Add(localGroup);
 
             startServerButton = new Button();
@@ -417,19 +455,38 @@ namespace StellarisNakamaAllInOne
             localGroup.Controls.Add(serverStateLabel);
 
             localIpLabel = new Label();
-            localIpLabel.Text = UiText.T("serverLocalIpNone");
+            localIpLabel.Text = UiText.T("serverLocalIpLabel");
             localIpLabel.AutoSize = true;
-            localIpLabel.Location = new Point(10, 90);
+            localIpLabel.Location = new Point(10, 88);
             localIpLabel.ForeColor = Color.DimGray;
             localGroup.Controls.Add(localIpLabel);
+
+            localIpCombo = new ComboBox();
+            localIpCombo.DropDownStyle = ComboBoxStyle.DropDownList;
+            localIpCombo.Location = new Point(10, 108);
+            localIpCombo.Width = 410;
+            localIpCombo.TabIndex = 9;
+            localIpCombo.IntegralHeight = false;
+            localIpCombo.MaxDropDownItems = 8;
+            localIpCombo.AccessibleName = UiText.T("serverLocalIpLabel");
+            localGroup.Controls.Add(localIpCombo);
+
+            Label localIpHint = new Label();
+            localIpHint.Text = UiText.T("serverLocalIpHint");
+            localIpHint.AutoSize = false;
+            localIpHint.Location = new Point(10, 134);
+            localIpHint.Size = new Size(410, 30);
+            localIpHint.ForeColor = Color.DimGray;
+            localGroup.Controls.Add(localIpHint);
 
             Label footer = new Label();
             footer.Text = UiText.T("footer");
             footer.AutoSize = true;
             footer.ForeColor = Color.Gray;
-            footer.Location = new Point(20, 669);
+            footer.Location = new Point(20, 698);
             Controls.Add(footer);
 
+            RefreshLanAddresses();
             AcceptButton = launchButton;
         }
 
@@ -923,7 +980,7 @@ namespace StellarisNakamaAllInOne
                 }
                 localServer.Start(key);
                 serverStateLabel.Text = UiText.T("serverRunning");
-                localIpLabel.Text = UiText.T("serverLocalIpValue", LocalServerManager.GetLocalIPv4());
+                RefreshLanAddresses();
                 statusLabel.Text = string.Equals(key, "defaultkey", StringComparison.OrdinalIgnoreCase)
                     ? UiText.T("serverStartedDefaultKey")
                     : UiText.T("serverStarted");
@@ -961,7 +1018,7 @@ namespace StellarisNakamaAllInOne
             stopServerButton.Enabled = false;
             hostGameButton.Enabled = false;
             serverStateLabel.Text = UiText.T("serverStopped");
-            localIpLabel.Text = UiText.T("serverLocalIpNone");
+            RefreshLanAddresses();
         }
 
         private void LaunchHostGame()
@@ -1063,6 +1120,25 @@ namespace StellarisNakamaAllInOne
             }
 
             return null;
+        }
+    }
+
+    internal sealed class LanAddress
+    {
+        public string Ip;
+        public string AdapterName;
+        public NetworkInterfaceType InterfaceType;
+
+        public string Display
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(AdapterName))
+                {
+                    return Ip;
+                }
+                return Ip + " (" + AdapterName + ")";
+            }
         }
     }
 
@@ -1555,6 +1631,29 @@ namespace StellarisNakamaAllInOne
 
         public static string GetLocalIPv4()
         {
+            List<LanAddress> addresses = GetLanAddresses();
+            return addresses.Count > 0 ? addresses[0].Ip : "127.0.0.1";
+        }
+
+        public static string GetLanAddressesText()
+        {
+            List<LanAddress> addresses = GetLanAddresses();
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < addresses.Count; i++)
+            {
+                if (sb.Length > 0)
+                {
+                    sb.Append("; ");
+                }
+                sb.Append(addresses[i].Display);
+            }
+            return sb.ToString();
+        }
+
+        public static List<LanAddress> GetLanAddresses()
+        {
+            List<LanAddress> result = new List<LanAddress>();
+            HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             try
             {
                 foreach (NetworkInterface adapter in NetworkInterface.GetAllNetworkInterfaces())
@@ -1566,21 +1665,81 @@ namespace StellarisNakamaAllInOne
                     }
                     foreach (UnicastIPAddressInformation address in adapter.GetIPProperties().UnicastAddresses)
                     {
-                        if (address.Address.AddressFamily == AddressFamily.InterNetwork)
+                        if (address.Address.AddressFamily != AddressFamily.InterNetwork)
                         {
-                            string ip = address.Address.ToString();
-                            if (!ip.StartsWith("169.254.", StringComparison.Ordinal))
-                            {
-                                return ip;
-                            }
+                            continue;
                         }
+                        string ip = address.Address.ToString();
+                        if (ip.StartsWith("127.", StringComparison.Ordinal) ||
+                            ip.StartsWith("169.254.", StringComparison.Ordinal))
+                        {
+                            continue;
+                        }
+                        if (!seen.Add(ip))
+                        {
+                            continue;
+                        }
+                        LanAddress item = new LanAddress();
+                        item.Ip = ip;
+                        item.AdapterName = adapter.Name;
+                        item.InterfaceType = adapter.NetworkInterfaceType;
+                        result.Add(item);
                     }
                 }
             }
             catch
             {
             }
-            return "127.0.0.1";
+            result.Sort(CompareLanAddress);
+            return result;
+        }
+
+        private static int CompareLanAddress(LanAddress left, LanAddress right)
+        {
+            int leftPriority = LanAddressPriority(left);
+            int rightPriority = LanAddressPriority(right);
+            if (leftPriority != rightPriority)
+            {
+                return leftPriority.CompareTo(rightPriority);
+            }
+            int byIp = string.Compare(left.Ip, right.Ip, StringComparison.OrdinalIgnoreCase);
+            if (byIp != 0)
+            {
+                return byIp;
+            }
+            return string.Compare(left.AdapterName, right.AdapterName, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private static int LanAddressPriority(LanAddress address)
+        {
+            int priority = 0;
+            if (address.InterfaceType == NetworkInterfaceType.Ppp ||
+                address.InterfaceType == NetworkInterfaceType.Tunnel)
+            {
+                priority += 50;
+            }
+            else if (address.InterfaceType != NetworkInterfaceType.Ethernet &&
+                     address.InterfaceType != NetworkInterfaceType.Wireless80211)
+            {
+                priority += 20;
+            }
+            string name = (address.AdapterName ?? "").ToLowerInvariant();
+            string[] virtualHints = new string[]
+            {
+                "vethernet", "hyper-v", "vmware", "virtualbox", "vbox",
+                "radmin", "zerotier", "tailscale", "hamachi", "vpn",
+                "wireguard", "wintun", "openvpn",
+                "tap-", "tap ", "tun", "wsl", "docker", "loopback"
+            };
+            for (int i = 0; i < virtualHints.Length; i++)
+            {
+                if (name.Contains(virtualHints[i]))
+                {
+                    priority += 100;
+                    break;
+                }
+            }
+            return priority;
         }
     }
 }
