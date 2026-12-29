@@ -162,6 +162,9 @@ For more design details see [docs/architecture.en.md](docs/architecture.en.md) a
 apps/
   client-launcher/    Windows client launcher (C#/.NET Framework)
   all-in-one/         Single-file Windows local server + launcher
+assets/
+  StellarisNakama.ico  Application icon (shared by both Windows apps)
+  StellarisNakama.png  Icon preview
 docs/
   architecture.en.md  Architecture and data forwarding
   all-in-one.en.md    All-in-One implementation and notes
@@ -170,6 +173,7 @@ docs/
   release.en.md       Release and CI notes
 scripts/
   fetch-third-party.ps1  Downloads third-party binaries needed to build All-in-One
+  generate-app-icon.ps1  Generates the application icon (assets/)
 server/
   go-plugin/          Go match handler (Linux Nakama plugin)
   fallback-js/        JavaScript match handler (used by All-in-One)

@@ -26,6 +26,10 @@ if ([string]::IsNullOrWhiteSpace($FallbackJs)) {
 if (-not (Test-Path -LiteralPath $FallbackJs)) {
     throw "Fallback JS module not found: $FallbackJs"
 }
+$icon = Join-Path $repo "assets\StellarisNakama.ico"
+if (-not (Test-Path -LiteralPath $icon)) {
+    throw "Application icon not found: $icon"
+}
 
 $build = Join-Path $root "build"
 $runtime = Join-Path $build "runtime"
@@ -79,6 +83,7 @@ $arguments = @(
     "/r:System.IO.Compression.dll",
     "/r:System.IO.Compression.FileSystem.dll",
     "/resource:$zip,StellarisNakama.runtime.zip",
+    "/win32icon:$icon",
     "/out:$Output",
     (Join-Path $root "StellarisNakamaAllInOne.cs"),
     (Join-Path $root "UiText.cs")

@@ -61,6 +61,7 @@ build.cmd
 ```bat
 C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:winexe /codepage:65001 ^
   /r:System.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll ^
+  /win32icon:..\..\assets\StellarisNakama.ico ^
   /out:StellarisLanLauncher.exe StellarisLanLauncher.cs UiText.cs
 ```
 

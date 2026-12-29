@@ -163,6 +163,9 @@ PostgreSQL
 apps/
   client-launcher/    Windows 客户端启动器（C#/.NET Framework）
   all-in-one/         单文件 Windows 本地服务端 + 启动器
+assets/
+  StellarisNakama.ico  应用图标（两个 Windows 应用共用）
+  StellarisNakama.png  图标预览
 docs/
   architecture.md     架构与数据转发原理
   all-in-one.md       All-in-One 实现与注意点
@@ -171,6 +174,7 @@ docs/
   release.md          发布与 CI 说明
 scripts/
   fetch-third-party.ps1  下载构建 All-in-One 所需的第三方二进制
+  generate-app-icon.ps1  生成应用图标（assets/）
 server/
   go-plugin/          Go match handler（Linux Nakama 插件）
   fallback-js/        JavaScript match handler（All-in-One 使用）
